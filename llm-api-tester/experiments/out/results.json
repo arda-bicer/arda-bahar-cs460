@@ -1,0 +1,51 @@
+{
+  "mode": "LLM",
+  "metrics": {
+    "tool_detection": {
+      "BUG-01": true,
+      "BUG-02": true,
+      "BUG-03": true,
+      "BUG-04": true,
+      "BUG-05": true,
+      "BUG-06": true,
+      "BUG-07": true,
+      "BUG-08": true
+    },
+    "tool_detected_count": 8,
+    "ground_truth_count": 8,
+    "false_positives": 5,
+    "false_positive_cases": [
+      "TC-0020",
+      "TC-0030",
+      "TC-0056",
+      "TC-0058",
+      "TC-0059"
+    ],
+    "endpoint_coverage": "8/8",
+    "total_tests": 59,
+    "failed_tests": 22
+  },
+  "baseline_random": {
+    "flagged_endpoints": [
+      "post /users"
+    ],
+    "total_requests": 64,
+    "per_bug": {
+      "BUG-01": false,
+      "BUG-02": true,
+      "BUG-03": true,
+      "BUG-04": false,
+      "BUG-05": false,
+      "BUG-06": false,
+      "BUG-07": false,
+      "BUG-08": false
+    }
+  },
+  "schemathesis": {
+    "available": true,
+    "return_code": 1,
+    "found_failures": true,
+    "failed_checks_seen": 0,
+    "tail": "\n    Documented: 200, 422\n\n[400] Bad Request:\n\n    `{\"detail\":\"There was an error parsing the body\"}`\n\nReproduce with:\n\n    curl -X POST -H 'Content-Type: application/json' -d $'\ufffd_\\x0f' http://127.0.0.1:8000/items\n    \n    \u26a0\ufe0f  Request body contains non-printable characters. Actual value: b'\\xef\\xbf\\xbd_\\x0f'\n\n=================================== SUMMARY ====================================\n\nAPI Operations:\n  Selected: 8/8\n  Tested: 8\n\nTest Phases:\n  \u23ed  Examples\n  \u274c Coverage\n  \u274c Fuzzing\n  \u274c Stateful\n\nFailures:\n  \u274c Server error: 1\n  \u274c API accepted schema-violating request: 2\n  \u274c Undocumented HTTP status code: 5\n\nTest cases:\n  462 generated, 6 found 8 unique failures\n\nSeed: 282070584459762475732653870716446487347\n\n============================= 8 failures in 5.57s =============================="
+  }
+}

@@ -1,0 +1,196 @@
+openapi: 3.0.3
+info:
+  title: Users & Items API
+  version: "1.0.0"
+  description: >
+    The INTENDED contract for the service under test. The implementation in
+    app.py deliberately deviates from this contract; those deviations are the
+    bugs the automated tester must find. This file is the oracle's source of
+    truth.
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /users:
+    get:
+      operationId: listUsers
+      summary: List users (paginated)
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+          description: Maximum number of users to return. The response MUST contain at most `limit` users.
+      responses:
+        "200":
+          description: A page of users
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users, count]
+                properties:
+                  users:
+                    type: array
+                    items: { $ref: "#/components/schemas/User" }
+                  count: { type: integer }
+        "422":
+          description: Invalid query parameters
+    post:
+      operationId: createUser
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserCreate" }
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "422":
+          description: Validation error
+  /users/{user_id}:
+    get:
+      operationId: getUser
+      summary: Get a single user
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The requested user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "404":
+          description: User not found
+    delete:
+      operationId: deleteUser
+      summary: Delete a user
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted: { type: integer }
+        "404":
+          description: User not found
+  /items:
+    get:
+      operationId: listItems
+      summary: List items
+      responses:
+        "200":
+          description: All items
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, count]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Item" }
+                  count: { type: integer }
+    post:
+      operationId: createItem
+      summary: Create an item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemCreate" }
+      responses:
+        "201":
+          description: Item created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Item" }
+        "422":
+          description: Validation error
+  /items/{item_id}:
+    get:
+      operationId: getItem
+      summary: Get a single item
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The requested item
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Item" }
+        "404":
+          description: Item not found
+  /search:
+    get:
+      operationId: searchUsers
+      summary: Search users by name
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    items: { $ref: "#/components/schemas/User" }
+        "422":
+          description: Missing required query parameter
+components:
+  schemas:
+    User:
+      type: object
+      required: [id, name, age, email]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        age: { type: integer, minimum: 0 }
+        email: { type: string }
+    UserCreate:
+      type: object
+      required: [name, age, email]
+      properties:
+        name: { type: string }
+        age: { type: integer, minimum: 0 }
+        email: { type: string }
+    Item:
+      type: object
+      required: [id, name, price]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        price: { type: number, minimum: 0 }
+    ItemCreate:
+      type: object
+      required: [name, price]
+      properties:
+        name: { type: string }
+        price: { type: number, minimum: 0 }
